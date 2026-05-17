@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>MindScope — Mental Health Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07101f;--surface:#0d1729;--card:#111e33;--card2:#162340;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --teal:#14b8a6;--teal2:#0d9488;--teal-glow:rgba(20,184,166,0.13);
+  --purple:#a855f7;--purple2:#9333ea;--purple-glow:rgba(168,85,247,0.13);
+  --coral:#f97316;--blue:#3b82f6;--amber:#f59e0b;--red:#ef4444;--green:#22c55e;
+  --text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;
+  --font-head:'Syne',sans-serif;--font-body:'Inter',sans-serif;
+  --r:14px;--rs:10px;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--surface)}::-webkit-scrollbar-thumb{background:var(--teal2);border-radius:99px}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;background:rgba(7,16,31,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.nav-brand{display:flex;align-items:center;gap:11px;text-decoration:none;cursor:pointer}
+/* SVG Logo */
+.nav-logo-wrap{width:42px;height:42px;flex-shrink:0}
+.nav-title{font-family:var(--font-head);font-size:19px;font-weight:800;color:var(--text);letter-spacing:-.01em}
+.nav-title span{background:linear-gradient(90deg,var(--teal),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.nav-tabs{display:flex;gap:4px;background:var(--surface);border-radius:9px;padding:4px;border:1px solid var(--border)}
+.nav-tab{padding:7px 18px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;color:var(--text2);border:none;background:transparent;font-family:var(--font-body);transition:all .2s}
+.nav-tab.active{background:linear-gradient(135deg,var(--teal2),var(--purple2));color:white}
+.nav-tab:hover:not(.active){color:var(--text);background:var(--card)}
+.nav-badge{background:var(--teal-glow);color:var(--teal);font-size:11px;font-weight:600;padding:4px 12px;border-radius:20px;border:1px solid rgba(20,184,166,0.3);letter-spacing:.05em}
+
+/* PAGES */
+.page{display:none;padding-top:64px;min-height:100vh}
+.page.active{display:block}
+.container{max-width:1280px;margin:0 auto;padding:0 1.5rem 3rem}
+
+/* HERO */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--border);margin-bottom:0}
+.hero-bg{
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(20,184,166,0.07) 0%,rgba(168,85,247,0.07) 100%);
+}
+.hero-orb1{position:absolute;top:-120px;right:-80px;width:500px;height:500px;background:radial-gradient(circle,rgba(20,184,166,0.1) 0%,transparent 65%);pointer-events:none}
+.hero-orb2{position:absolute;bottom:-100px;left:5%;width:400px;height:400px;background:radial-gradient(circle,rgba(168,85,247,0.08) 0%,transparent 65%);pointer-events:none}
+.hero-inner{max-width:1280px;margin:0 auto;padding:3rem 1.5rem 2.5rem;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2rem;position:relative}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);background:var(--teal-glow);border:1px solid rgba(20,184,166,0.2);padding:4px 12px;border-radius:20px;margin-bottom:14px}
+.hero-dot{width:6px;height:6px;border-radius:50%;background:var(--teal);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.hero h1{font-family:var(--font-head);font-size:clamp(1.9rem,3.5vw,2.9rem);font-weight:800;line-height:1.1;margin-bottom:12px}
+.hero h1 .grad{background:linear-gradient(90deg,var(--teal),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-desc{font-size:14px;color:var(--text2);max-width:500px;line-height:1.7;margin-bottom:20px}
+.hero-btns{display:flex;gap:10px;flex-wrap:wrap}
+.hero-illustration{width:260px;flex-shrink:0;opacity:.92}
+.hero-stats-row{display:flex;gap:24px;padding:16px 1.5rem;background:rgba(255,255,255,0.02);border-top:1px solid var(--border);max-width:1280px;margin:0 auto}
+.hero-stat{text-align:center}
+.hero-stat .v{font-family:var(--font-head);font-size:1.4rem;font-weight:800}
+.hero-stat .l{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* CARDS */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:2rem}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;position:relative;overflow:hidden;transition:transform .2s,border-color .2s;animation:fadeUp .4s both}
+.stat-card:hover{transform:translateY(-3px);border-color:var(--border2)}
+.stat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px}
+.stat-card.c0::after{background:var(--teal)}.stat-card.c1::after{background:var(--coral)}.stat-card.c2::after{background:var(--purple)}.stat-card.c3::after{background:var(--blue)}.stat-card.c4::after{background:var(--amber)}
+.stat-icon{font-size:22px;margin-bottom:10px}
+.stat-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:6px}
+.stat-value{font-family:var(--font-head);font-size:1.8rem;font-weight:800;line-height:1;margin-bottom:4px}
+.stat-sub{font-size:11px;color:var(--text3)}
+
+/* SEC HEAD */
+.sec-head{margin-bottom:16px;margin-top:2.5rem;display:flex;align-items:center;gap:10px}
+.sec-head h2{font-family:var(--font-head);font-size:1.15rem;font-weight:700;color:var(--text)}
+.sec-head p{font-size:12px;color:var(--text3);margin-top:2px}
+.sec-line{flex:1;height:1px;background:var(--border)}
+
+/* CHARTS */
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:1.5rem}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;animation:fadeUp .4s both}
+.cch{margin-bottom:12px}
+.cch h3{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px}
+.cch p{font-size:11px;color:var(--text3)}
+.leg{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:10px}
+.lp{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)}
+.ld{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+
+/* IMAGE CARDS */
+.img-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:2rem}
+.img-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;transition:transform .2s,border-color .2s;animation:fadeUp .4s both}
+.img-card:hover{transform:translateY(-3px);border-color:var(--border2)}
+.img-card-img{width:100%;height:140px;display:block;object-fit:cover}
+.img-card-body{padding:14px 16px}
+.img-card-body h4{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
+.img-card-body p{font-size:12px;color:var(--text2);line-height:1.5}
+
+/* FORM */
+.form-wrap{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:32px;margin-bottom:2rem;position:relative;overflow:hidden}
+.form-wrap::before{content:'';position:absolute;top:-80px;right:-80px;width:260px;height:260px;background:radial-gradient(circle,var(--teal-glow) 0%,transparent 70%);pointer-events:none}
+.form-wrap::after{content:'';position:absolute;bottom:-60px;left:-60px;width:200px;height:200px;background:radial-gradient(circle,var(--purple-glow) 0%,transparent 70%);pointer-events:none}
+.form-header{margin-bottom:28px;position:relative}
+.form-header h2{font-family:var(--font-head);font-size:1.4rem;font-weight:800;margin-bottom:4px}
+.form-header p{font-size:13px;color:var(--text2)}
+.step-indicators{display:flex;gap:8px;margin-top:14px}
+.step-dot{width:32px;height:5px;border-radius:3px;background:var(--border2);transition:background .3s;cursor:pointer}
+.step-dot.done{background:var(--teal2)}.step-dot.active{background:linear-gradient(90deg,var(--teal),var(--purple))}
+.form-step{display:none;animation:fadeIn .3s both}
+.form-step.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fg-full{grid-column:1/-1}
+.form-group{position:relative}
+.form-group label{display:block;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);margin-bottom:7px}
+.form-group label .req{color:var(--teal)}
+.form-control{width:100%;padding:11px 14px;background:rgba(255,255,255,0.04);border:1px solid var(--border2);border-radius:var(--rs);color:var(--text);font-family:var(--font-body);font-size:14px;outline:none;transition:border-color .2s,background .2s}
+.form-control:focus{border-color:var(--teal);background:rgba(20,184,166,0.06)}
+.form-control::placeholder{color:var(--text3)}
+select.form-control option{background:#162340;color:var(--text)}
+.range-row{display:flex;align-items:center;gap:10px}
+.range-row .form-control[type=range]{flex:1;padding:8px 0;background:transparent;border:none}
+.range-val{min-width:44px;text-align:center;font-size:13px;font-weight:600;color:var(--teal);background:var(--teal-glow);border:1px solid rgba(20,184,166,0.2);border-radius:7px;padding:4px 8px}
+.radio-group{display:flex;gap:8px;flex-wrap:wrap}
+.radio-opt{flex:1;min-width:72px;text-align:center;padding:9px 6px;background:rgba(255,255,255,0.03);border:1px solid var(--border2);border-radius:var(--rs);cursor:pointer;transition:all .2s;font-size:13px;color:var(--text2);user-select:none}
+.radio-opt:hover{border-color:var(--teal);color:var(--text)}
+.radio-opt.sel{background:var(--teal-glow);border-color:var(--teal);color:var(--teal);font-weight:600}
+.tag-group{display:flex;gap:8px;flex-wrap:wrap}
+.tag{padding:7px 14px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;background:rgba(255,255,255,0.04);border:1px solid var(--border2);color:var(--text2);transition:all .2s}
+.tag:hover{border-color:var(--purple);color:var(--text)}
+.tag.sel{background:var(--purple-glow);border-color:var(--purple);color:var(--purple)}
+.form-nav{display:flex;align-items:center;justify-content:space-between;margin-top:28px;padding-top:20px;border-top:1px solid var(--border)}
+.btn{padding:11px 26px;border-radius:var(--rs);font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .2s;letter-spacing:.02em}
+.btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--text2)}
+.btn-ghost:hover{border-color:var(--text2);color:var(--text)}
+.btn-teal{background:linear-gradient(135deg,var(--teal2),#0891b2);color:white}
+.btn-teal:hover{opacity:.9;transform:translateY(-1px)}
+.btn-purple{background:linear-gradient(135deg,var(--purple2),#7c3aed);color:white}
+.btn-purple:hover{opacity:.9;transform:translateY(-1px)}
+.btn-lg{padding:13px 36px;font-size:14px}
+.step-info{font-size:12px;color:var(--text3)}
+
+/* RESULT */
+.result-wrap{display:none;animation:fadeUp .5s both}
+.result-wrap.show{display:block}
+.result-hero{background:linear-gradient(135deg,var(--card),var(--card2));border:1px solid var(--border);border-radius:20px;padding:32px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;margin-bottom:20px;position:relative;overflow:hidden}
+.result-hero::before{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:radial-gradient(circle,var(--teal-glow) 0%,transparent 70%);pointer-events:none}
+.result-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:20px;margin-bottom:12px}
+.result-hero h2{font-family:var(--font-head);font-size:1.5rem;font-weight:800;margin-bottom:8px}
+.result-hero p{font-size:13px;color:var(--text2);line-height:1.7;max-width:480px}
+.risk-ring{width:130px;height:130px;position:relative;flex-shrink:0}
+.risk-ring svg{width:100%;height:100%}
+.risk-ring-val{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.risk-ring-val .pct{font-family:var(--font-head);font-size:1.6rem;font-weight:800;line-height:1}
+.risk-ring-val .lbl{font-size:10px;color:var(--text3);font-weight:500}
+.result-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:20px}
+.result-mini{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
+.result-mini .ico{font-size:20px;margin-bottom:6px}
+.result-mini .val{font-size:1rem;font-weight:700;color:var(--text);margin-bottom:2px}
+.result-mini .lbl{font-size:11px;color:var(--text3)}
+.advice-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:2rem}
+.advice-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px}
+.advice-card h4{font-size:13px;font-weight:600;color:var(--text);margin-bottom:10px}
+.advice-card ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+.advice-card li{font-size:12px;color:var(--text2);display:flex;align-items:flex-start;gap:7px;line-height:1.5}
+.advice-card li::before{content:'→';color:var(--teal);flex-shrink:0;font-weight:700}
+.advice-card li.warn::before{content:'⚠';color:var(--amber)}
+.advice-card li.good::before{content:'✓';color:var(--green)}
+
+/* CHATBOT */
+.chat-wrap{background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;height:620px}
+.chat-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;background:var(--card2)}
+.chat-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--teal2),var(--purple2));display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.chat-head-info .name{font-size:14px;font-weight:600;color:var(--text)}
+.chat-head-info .status{font-size:11px;color:var(--teal);display:flex;align-items:center;gap:4px;margin-top:2px}
+.online-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+.chat-body{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+.chat-msg{display:flex;gap:10px;animation:fadeUp .25s both;max-width:86%}
+.chat-msg.user{flex-direction:row-reverse;align-self:flex-end}
+.msg-bubble{padding:11px 15px;border-radius:14px;font-size:13px;line-height:1.6;background:var(--card2);color:var(--text);border:1px solid var(--border)}
+.chat-msg.user .msg-bubble{background:linear-gradient(135deg,var(--teal2),#0891b2);border-color:var(--teal2);color:white;border-radius:14px 4px 14px 14px}
+.chat-msg.bot .msg-bubble{border-radius:4px 14px 14px 14px}
+.msg-av{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;background:linear-gradient(135deg,var(--teal2),var(--purple2));margin-top:2px}
+.msg-av.user{background:linear-gradient(135deg,var(--blue),var(--purple2))}
+.typing{display:flex;gap:4px;align-items:center;padding:11px 15px}
+.typing span{width:7px;height:7px;border-radius:50%;background:var(--text3);animation:blink 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.3;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+.quick-replies{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 12px}
+.qr{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;background:var(--teal-glow);border:1px solid rgba(20,184,166,0.25);color:var(--teal);transition:all .2s}
+.qr:hover{background:var(--teal2);color:white;border-color:var(--teal2)}
+.chat-input-row{padding:14px 16px;border-top:1px solid var(--border);display:flex;gap:10px;background:var(--card2)}
+.chat-input{flex:1;padding:10px 14px;background:rgba(255,255,255,0.05);border:1px solid var(--border2);border-radius:var(--rs);color:var(--text);font-family:var(--font-body);font-size:13px;outline:none;transition:border-color .2s}
+.chat-input:focus{border-color:var(--teal)}
+.chat-input::placeholder{color:var(--text3)}
+.btn-send{width:42px;height:42px;border-radius:var(--rs);background:linear-gradient(135deg,var(--teal2),var(--purple2));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:white;font-size:18px;transition:all .2s;flex-shrink:0}
+.btn-send:hover{opacity:.85;transform:scale(1.05)}
+
+/* LOADING */
+.loading-overlay{position:fixed;inset:0;background:rgba(7,16,31,0.93);backdrop-filter:blur(8px);z-index:999;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px}
+.loading-overlay.show{display:flex}
+.spinner{width:50px;height:50px;border-radius:50%;border:3px solid var(--border2);border-top-color:var(--teal);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:14px;color:var(--text2)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.stat-card:nth-child(1){animation-delay:.04s}.stat-card:nth-child(2){animation-delay:.08s}.stat-card:nth-child(3){animation-delay:.12s}.stat-card:nth-child(4){animation-delay:.16s}.stat-card:nth-child(5){animation-delay:.20s}
+
+/* CTA BANNER */
+.cta-banner{background:linear-gradient(135deg,rgba(20,184,166,0.12),rgba(168,85,247,0.12));border:1px solid var(--border2);border-radius:20px;padding:32px;text-align:center;margin-top:1.5rem;position:relative;overflow:hidden}
+.cta-banner::before{content:'';position:absolute;top:-60px;left:50%;transform:translateX(-50%);width:300px;height:300px;background:radial-gradient(circle,rgba(20,184,166,0.08) 0%,transparent 70%);pointer-events:none}
+
+/* WELLBEING IMG SECTION */
+.wellbeing-section{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:2rem}
+.wb-card{border-radius:var(--r);overflow:hidden;position:relative;min-height:200px;display:flex;flex-direction:column;justify-content:flex-end}
+.wb-card-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(7,16,31,0.85) 0%,rgba(7,16,31,0.1) 60%)}
+.wb-card-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wb-card-body{position:relative;padding:20px}
+.wb-card-body h3{font-family:var(--font-head);font-size:15px;font-weight:700;margin-bottom:4px}
+.wb-card-body p{font-size:12px;color:rgba(255,255,255,0.65);line-height:1.5}
+.wb-badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-bottom:8px}
+
+@media(max-width:768px){
+  .chart-grid,.wellbeing-section,.form-grid,.advice-grid,.hero-inner{grid-template-columns:1fr}
+  .hero-illustration{display:none}
+  nav .nav-tabs .nav-tab{padding:6px 10px;font-size:12px}
+  .result-hero{grid-template-columns:1fr}
+  .risk-ring{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-text">Analysing your responses with AI…</div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand" onclick="showPage('dashboard')">
+    <!-- SVG Logo -->
+    <div class="nav-logo-wrap">
+      <svg viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="lg1" x1="0" y1="0" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#0d9488"/><stop offset="1" stop-color="#9333ea"/>
+          </linearGradient>
+          <linearGradient id="lg2" x1="6" y1="21" x2="36" y2="21" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#14b8a6"/><stop offset="0.5" stop-color="#f97316"/><stop offset="1" stop-color="#a855f7"/>
+          </linearGradient>
+          <filter id="glow1" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="1.5" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <!-- Rounded square background -->
+        <rect width="42" height="42" rx="11" fill="url(#lg1)"/>
+        <!-- Subtle inner glow ring -->
+        <rect x="1" y="1" width="40" height="40" rx="10" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+        <!-- Brain left hemisphere -->
+        <path d="M10 18 C10 12 13 9 17 9 C18.5 9 19.5 9.5 20 10 L20 22 C20 22 18 23 16 22 C13 21 10 20 10 18Z" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.35)" stroke-width="1.1"/>
+        <!-- Brain right hemisphere -->
+        <path d="M32 18 C32 12 29 9 25 9 C23.5 9 22.5 9.5 22 10 L22 22 C22 22 24 23 26 22 C29 21 32 20 32 18Z" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.35)" stroke-width="1.1"/>
+        <!-- Brain stem -->
+        <rect x="18.5" y="22" width="5" height="4" rx="2" fill="rgba(255,255,255,0.2)"/>
+        <!-- Center divide line -->
+        <line x1="21" y1="9.5" x2="21" y2="22" stroke="rgba(255,255,255,0.2)" stroke-width="1" stroke-dasharray="2,1.5"/>
+        <!-- ECG / pulse line across bottom of brain -->
+        <path d="M6 29 L11 29 L13 25 L15 33 L17 27 L19 29 L21 24 L23 29 L25 26 L27 31 L29 29 L36 29" stroke="url(#lg2)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow1)"/>
+        <!-- Tiny dots on brain hemispheres (neurons) -->
+        <circle cx="15" cy="14" r="1.2" fill="rgba(20,184,166,0.8)"/>
+        <circle cx="17" cy="18" r="1" fill="rgba(168,85,247,0.7)"/>
+        <circle cx="27" cy="14" r="1.2" fill="rgba(249,115,22,0.8)"/>
+        <circle cx="25" cy="18" r="1" fill="rgba(20,184,166,0.7)"/>
+      </svg>
+    </div>
+    <span class="nav-title">Mind<span>Scope</span></span>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('dashboard')" id="tab-dashboard">📊 Dashboard</button>
+    <button class="nav-tab" onclick="showPage('assessment')" id="tab-assessment">📋 Assessment</button>
+    <button class="nav-tab" onclick="showPage('chatbot')" id="tab-chatbot">🤖 AI Chatbot</button>
+  </div>
+  <span class="nav-badge">AI POWERED</span>
+</nav>
+
+<!-- ══════════════════════════════════════
+     DASHBOARD PAGE
+══════════════════════════════════════ -->
+<div class="page active" id="page-dashboard">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-orb1"></div>
+    <div class="hero-orb2"></div>
+    <div class="hero-inner">
+      <div>
+        <div class="hero-eyebrow"><span class="hero-dot"></span>Mental Health Analytics</div>
+        <h1>Your <span class="grad">MindScope</span><br>Health Dashboard</h1>
+        <p class="hero-desc">AI-powered mental health insights from 1,259 global tech workers. Explore population trends, take your personal assessment, and chat with our AI companion.</p>
+        <div class="hero-btns">
+          <button class="btn btn-teal btn-lg" onclick="showPage('assessment')">Take Assessment →</button>
+          <button class="btn btn-ghost" onclick="showPage('chatbot')">Chat with AI</button>
+        </div>
+      </div>
+      <!-- Rich Hero Brain Illustration -->
+      <div class="hero-illustration">
+        <svg viewBox="0 0 290 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="bGl1" cx="50%" cy="45%" r="50%">
+              <stop offset="0%" stop-color="rgba(20,184,166,0.18)"/><stop offset="100%" stop-color="rgba(20,184,166,0)"/>
+            </radialGradient>
+            <radialGradient id="bGl2" cx="50%" cy="45%" r="50%">
+              <stop offset="0%" stop-color="rgba(168,85,247,0.14)"/><stop offset="100%" stop-color="rgba(168,85,247,0)"/>
+            </radialGradient>
+            <linearGradient id="wG" x1="20" y1="148" x2="270" y2="148" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#14b8a6"/><stop offset="0.45" stop-color="#a855f7"/><stop offset="1" stop-color="#f97316"/>
+            </linearGradient>
+            <linearGradient id="bGb" x1="80" y1="0" x2="210" y2="0" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#14b8a6"/><stop offset="1" stop-color="#a855f7"/>
+            </linearGradient>
+            <filter id="gf"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <!-- Glow halos -->
+          <ellipse cx="145" cy="108" rx="98" ry="82" fill="url(#bGl1)"/>
+          <ellipse cx="145" cy="108" rx="66" ry="56" fill="url(#bGl2)"/>
+          <!-- Left hemisphere -->
+          <path d="M82 116 C80 100 81 82 86 72 C92 59 101 53 112 51 C120 49 128 53 132 58 L132 126 C123 129 113 129 104 126 C93 122 84 120 82 116Z" fill="rgba(20,184,166,0.1)" stroke="rgba(20,184,166,0.5)" stroke-width="1.5"/>
+          <path d="M94 67 Q99 78 95 90 Q92 100 96 110" stroke="rgba(20,184,166,0.28)" stroke-width="1" fill="none" stroke-linecap="round"/>
+          <path d="M109 56 Q113 70 110 83 Q107 96 111 110" stroke="rgba(20,184,166,0.2)" stroke-width="1" fill="none" stroke-linecap="round"/>
+          <path d="M122 54 Q125 68 123 81 Q121 95 124 110" stroke="rgba(20,184,166,0.14)" stroke-width="1" fill="none" stroke-linecap="round"/>
+          <!-- Right hemisphere -->
+          <path d="M208 116 C210 100 209 82 204 72 C198 59 189 53 178 51 C170 49 162 53 158 58 L158 126 C167 129 177 129 186 126 C197 122 206 120 208 116Z" fill="rgba(168,85,247,0.1)" stroke="rgba(168,85,247,0.45)" stroke-width="1.5"/>
+          <path d="M196 67 Q191 78 195 90 Q198 100 194 110" stroke="rgba(168,85,247,0.28)" stroke-width="1" fill="none" stroke-linecap="round"/>
+          <path d="M181 56 Q177 70 180 83 Q183 96 179 110" stroke="rgba(168,85,247,0.2)" stroke-width="1" fill="none" stroke-linecap="round"/>
+          <path d="M169 54 Q166 68 168 81 Q170 95 167 110" stroke="rgba(168,85,247,0.14)" stroke-width="1" fill="none" stroke-linecap="round"/>
+          <!-- Stem + divider -->
+          <rect x="137" y="125" width="16" height="11" rx="4.5" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+          <line x1="145" y1="56" x2="145" y2="125" stroke="rgba(255,255,255,0.1)" stroke-width="1" stroke-dasharray="3,2"/>
+          <!-- Neural nodes -->
+          <circle cx="99" cy="70" r="6" fill="rgba(20,184,166,0.2)" stroke="#14b8a6" stroke-width="1.6" filter="url(#gf)"><animate attributeName="r" values="6;8;6" dur="2.4s" repeatCount="indefinite"/></circle>
+          <circle cx="116" cy="86" r="4.5" fill="rgba(20,184,166,0.18)" stroke="#14b8a6" stroke-width="1.2" filter="url(#gf)"><animate attributeName="r" values="4.5;6;4.5" dur="1.9s" repeatCount="indefinite"/></circle>
+          <circle cx="145" cy="74" r="8" fill="rgba(249,115,22,0.18)" stroke="#f97316" stroke-width="1.6" filter="url(#gf)"><animate attributeName="r" values="8;10.5;8" dur="3s" repeatCount="indefinite"/></circle>
+          <circle cx="174" cy="86" r="4.5" fill="rgba(168,85,247,0.18)" stroke="#a855f7" stroke-width="1.2" filter="url(#gf)"><animate attributeName="r" values="4.5;6;4.5" dur="2.1s" repeatCount="indefinite"/></circle>
+          <circle cx="191" cy="70" r="6" fill="rgba(168,85,247,0.2)" stroke="#a855f7" stroke-width="1.6" filter="url(#gf)"><animate attributeName="r" values="6;8;6" dur="2.6s" repeatCount="indefinite"/></circle>
+          <circle cx="128" cy="100" r="4" fill="rgba(59,130,246,0.28)" stroke="#3b82f6" stroke-width="1.2"><animate attributeName="opacity" values="1;0.35;1" dur="2s" repeatCount="indefinite"/></circle>
+          <circle cx="162" cy="100" r="4" fill="rgba(59,130,246,0.28)" stroke="#3b82f6" stroke-width="1.2"><animate attributeName="opacity" values="1;0.35;1" dur="1.7s" repeatCount="indefinite"/></circle>
+          <!-- Connections -->
+          <line x1="99" y1="70" x2="145" y2="74" stroke="rgba(20,184,166,0.32)" stroke-width="1.2"/>
+          <line x1="145" y1="74" x2="191" y2="70" stroke="rgba(168,85,247,0.32)" stroke-width="1.2"/>
+          <line x1="99" y1="70" x2="116" y2="86" stroke="rgba(20,184,166,0.22)" stroke-width="1"/>
+          <line x1="116" y1="86" x2="128" y2="100" stroke="rgba(59,130,246,0.22)" stroke-width="1"/>
+          <line x1="191" y1="70" x2="174" y2="86" stroke="rgba(168,85,247,0.22)" stroke-width="1"/>
+          <line x1="174" y1="86" x2="162" y2="100" stroke="rgba(59,130,246,0.22)" stroke-width="1"/>
+          <line x1="145" y1="74" x2="128" y2="100" stroke="rgba(249,115,22,0.2)" stroke-width="1"/>
+          <line x1="145" y1="74" x2="162" y2="100" stroke="rgba(249,115,22,0.2)" stroke-width="1"/>
+          <!-- ECG line with glow -->
+          <path d="M18 148 L52 148 L60 133 L67 164 L73 126 L79 148 L92 148 L100 136 L108 160 L113 144 L142 144 L150 128 L156 161 L162 140 L170 148 L179 148 L185 138 L190 156 L196 148 L232 148 L240 134 L247 162 L253 144 L272 144" stroke="url(#wG)" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#gf)"/>
+          <!-- Stat cards -->
+          <rect x="16" y="172" width="86" height="44" rx="9" fill="rgba(7,16,31,0.9)" stroke="rgba(20,184,166,0.45)" stroke-width="1.2"/>
+          <rect x="16" y="172" width="86" height="3" rx="1.5" fill="#14b8a6"/>
+          <text x="60" y="190" text-anchor="middle" fill="#14b8a6" font-size="14" font-weight="700" font-family="Syne,sans-serif">50.6%</text>
+          <text x="60" y="203" text-anchor="middle" fill="#64748b" font-size="8.5" font-family="Inter,sans-serif">seek treatment</text>
+          <rect x="114" y="172" width="86" height="44" rx="9" fill="rgba(7,16,31,0.9)" stroke="rgba(249,115,22,0.45)" stroke-width="1.2"/>
+          <rect x="114" y="172" width="86" height="3" rx="1.5" fill="#f97316"/>
+          <text x="157" y="190" text-anchor="middle" fill="#f97316" font-size="14" font-weight="700" font-family="Syne,sans-serif">81.9%</text>
+          <text x="157" y="203" text-anchor="middle" fill="#64748b" font-size="8.5" font-family="Inter,sans-serif">in tech firms</text>
+          <rect x="212" y="172" width="72" height="44" rx="9" fill="rgba(7,16,31,0.9)" stroke="rgba(168,85,247,0.45)" stroke-width="1.2"/>
+          <rect x="212" y="172" width="72" height="3" rx="1.5" fill="#a855f7"/>
+          <text x="248" y="190" text-anchor="middle" fill="#a855f7" font-size="14" font-weight="700" font-family="Syne,sans-serif">39.1%</text>
+          <text x="248" y="203" text-anchor="middle" fill="#64748b" font-size="8.5" font-family="Inter,sans-serif">family history</text>
+          <!-- Bottom progress -->
+          <rect x="80" y="230" width="130" height="6" rx="3" fill="rgba(255,255,255,0.05)"/>
+          <rect x="80" y="230" width="82" height="6" rx="3" fill="url(#bGb)"/>
+          <text x="80" y="246" fill="#64748b" font-size="8" font-family="Inter,sans-serif">Population risk index</text>
+          <text x="210" y="246" fill="#14b8a6" font-size="8.5" font-weight="600" font-family="Inter,sans-serif">63%</text>
+        </svg>
+      </div>
+    </div>
+    <div class="hero-stats-row container">
+      <div class="hero-stat"><div class="v" style="color:var(--teal)">1,259</div><div class="l">Respondents</div></div>
+      <div class="hero-stat"><div class="v" style="color:var(--coral)">50.6%</div><div class="l">Seek treatment</div></div>
+      <div class="hero-stat"><div class="v" style="color:var(--purple)">81.9%</div><div class="l">In tech firms</div></div>
+      <div class="hero-stat"><div class="v" style="color:var(--amber)">29.9%</div><div class="l">Remote workers</div></div>
+      <div class="hero-stat"><div class="v" style="color:var(--blue)">39.1%</div><div class="l">Family history</div></div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- STAT CARDS -->
+    <div class="sec-head" style="margin-top:2rem">
+      <h2>📈 Key Metrics</h2><div class="sec-line"></div>
+      <p>Survey overview · 2014 dataset</p>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card c0"><div class="stat-icon">👥</div><div class="stat-label">Total surveyed</div><div class="stat-value" style="color:var(--teal)">1,259</div><div class="stat-sub">global respondents</div></div>
+      <div class="stat-card c1"><div class="stat-icon">💊</div><div class="stat-label">Seek treatment</div><div class="stat-value" style="color:var(--coral)">50.6%</div><div class="stat-sub">637 individuals</div></div>
+      <div class="stat-card c2"><div class="stat-icon">🧬</div><div class="stat-label">Family history</div><div class="stat-value" style="color:var(--purple)">39.1%</div><div class="stat-sub">492 respondents</div></div>
+      <div class="stat-card c3"><div class="stat-icon">🏢</div><div class="stat-label">In tech firms</div><div class="stat-value" style="color:var(--blue)">81.9%</div><div class="stat-sub">1,031 respondents</div></div>
+      <div class="stat-card c4"><div class="stat-icon">🏠</div><div class="stat-label">Remote workers</div><div class="stat-value" style="color:var(--amber)">29.9%</div><div class="stat-sub">376 respondents</div></div>
+    </div>
+
+    <!-- WELLBEING VISUAL CARDS with SVG illustrations -->
+    <div class="sec-head"><h2>🖼️ Mental Wellbeing Spotlight</h2><div class="sec-line"></div></div>
+    <div class="img-cards">
+      <div class="img-card">
+        <!-- Sleep SVG banner -->
+        <svg class="img-card-img" viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sg1" x1="0" y1="0" x2="320" y2="140" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#0d1729"/><stop offset="1" stop-color="#1a1040"/>
+            </linearGradient>
+          </defs>
+          <rect width="320" height="140" fill="url(#sg1)"/>
+          <!-- Stars -->
+          <circle cx="30" cy="20" r="1.5" fill="white" opacity="0.6"/><circle cx="80" cy="15" r="1" fill="white" opacity="0.4"/><circle cx="140" cy="25" r="1.5" fill="white" opacity="0.5"/><circle cx="200" cy="12" r="1" fill="white" opacity="0.6"/><circle cx="260" cy="22" r="1.5" fill="white" opacity="0.4"/><circle cx="300" cy="10" r="1" fill="white" opacity="0.5"/>
+          <circle cx="55" cy="35" r="1" fill="white" opacity="0.3"/><circle cx="170" cy="8" r="1.5" fill="white" opacity="0.5"/><circle cx="290" cy="35" r="1" fill="white" opacity="0.4"/>
+          <!-- Moon -->
+          <path d="M240 30 Q260 20 275 35 Q265 55 240 50 Q230 40 240 30Z" fill="rgba(168,85,247,0.4)" stroke="rgba(168,85,247,0.6)" stroke-width="1"/>
+          <!-- Person sleeping -->
+          <ellipse cx="120" cy="100" rx="60" ry="18" fill="rgba(20,184,166,0.1)" stroke="rgba(20,184,166,0.2)" stroke-width="1"/>
+          <rect x="65" y="90" width="110" height="12" rx="6" fill="rgba(20,184,166,0.2)"/>
+          <circle cx="80" cy="86" r="12" fill="rgba(59,130,246,0.3)" stroke="rgba(59,130,246,0.5)" stroke-width="1.5"/>
+          <!-- ZZZ -->
+          <text x="105" y="78" fill="rgba(168,85,247,0.7)" font-size="12" font-weight="bold" font-family="sans-serif">z</text>
+          <text x="118" y="70" fill="rgba(168,85,247,0.5)" font-size="10" font-family="sans-serif">z</text>
+          <text x="129" y="63" fill="rgba(168,85,247,0.35)" font-size="8" font-family="sans-serif">z</text>
+          <!-- Wave -->
+          <path d="M170 100 Q190 90 210 100 Q230 110 250 100 Q270 90 290 100" stroke="rgba(20,184,166,0.4)" stroke-width="1.5" fill="none"/>
+        </svg>
+        <div class="img-card-body">
+          <h4>😴 Sleep & Mental Health</h4>
+          <p>Adults need 7–9 hours nightly. Sleep deprivation increases cortisol by up to 30% and is the #1 modifiable risk factor.</p>
+        </div>
+      </div>
+
+      <div class="img-card">
+        <!-- Stress SVG banner -->
+        <svg class="img-card-img" viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sg2" x1="0" y1="0" x2="320" y2="140" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#1a0a0a"/><stop offset="1" stop-color="#0d1729"/>
+            </linearGradient>
+          </defs>
+          <rect width="320" height="140" fill="url(#sg2)"/>
+          <!-- Stress EEG jagged -->
+          <path d="M20 80 L50 80 L60 40 L70 110 L80 55 L90 95 L100 45 L110 105 L120 60 L130 80 L160 80 L180 80 L190 50 L200 100 L210 65 L220 90 L230 80 L300 80" stroke="url(#stressGrad)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Gauge -->
+          <path d="M230 110 A40 40 0 0 1 270 110" stroke="rgba(255,255,255,0.1)" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <path d="M230 110 A40 40 0 0 1 270 110" stroke="url(#gaugeGrad)" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="62.8" stroke-dashoffset="20"/>
+          <circle cx="250" cy="100" r="5" fill="#ef4444" opacity="0.9"/>
+          <text x="250" y="130" text-anchor="middle" fill="#ef4444" font-size="9" font-family="sans-serif" font-weight="bold">HIGH</text>
+          <defs>
+            <linearGradient id="stressGrad" x1="20" y1="0" x2="220" y2="0" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#14b8a6"/><stop offset="0.5" stop-color="#f59e0b"/><stop offset="1" stop-color="#ef4444"/>
+            </linearGradient>
+            <linearGradient id="gaugeGrad" x1="230" y1="110" x2="270" y2="110" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#22c55e"/><stop offset="0.5" stop-color="#f59e0b"/><stop offset="1" stop-color="#ef4444"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="img-card-body">
+          <h4>😰 Stress & Work Load</h4>
+          <p>Over 36% of workers report mental health often impacts productivity. Working 10+ hrs/day doubles burnout risk.</p>
+        </div>
+      </div>
+
+      <div class="img-card">
+        <!-- Mindfulness SVG banner -->
+        <svg class="img-card-img" viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sg3" x1="0" y1="0" x2="320" y2="140" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#071a0f"/><stop offset="1" stop-color="#0d1729"/>
+            </linearGradient>
+          </defs>
+          <rect width="320" height="140" fill="url(#sg3)"/>
+          <!-- Concentric circles (meditation rings) -->
+          <circle cx="160" cy="70" r="55" stroke="rgba(20,184,166,0.08)" stroke-width="1" fill="none"/>
+          <circle cx="160" cy="70" r="42" stroke="rgba(20,184,166,0.12)" stroke-width="1" fill="none"/>
+          <circle cx="160" cy="70" r="29" stroke="rgba(20,184,166,0.18)" stroke-width="1.5" fill="none"/>
+          <circle cx="160" cy="70" r="16" fill="rgba(20,184,166,0.15)" stroke="rgba(20,184,166,0.35)" stroke-width="1.5"/>
+          <!-- Sitting figure -->
+          <circle cx="160" cy="57" r="7" fill="rgba(20,184,166,0.5)"/>
+          <path d="M148 80 Q160 70 172 80" stroke="rgba(20,184,166,0.6)" stroke-width="2" fill="rgba(20,184,166,0.2)" stroke-linecap="round"/>
+          <path d="M148 80 L140 90 M172 80 L180 90" stroke="rgba(20,184,166,0.5)" stroke-width="2" stroke-linecap="round"/>
+          <!-- Breath waves -->
+          <path d="M50 70 Q70 55 90 70 Q110 85 130 70" stroke="rgba(168,85,247,0.3)" stroke-width="1.5" fill="none"/>
+          <path d="M190 70 Q210 55 230 70 Q250 85 270 70" stroke="rgba(168,85,247,0.3)" stroke-width="1.5" fill="none"/>
+        </svg>
+        <div class="img-card-body">
+          <h4>🧘 Mindfulness & Recovery</h4>
+          <p>Just 10 minutes of daily mindfulness reduces cortisol by 15%. Strong social support halves mental health risk.</p>
+        </div>
+      </div>
+
+      <div class="img-card">
+        <!-- Exercise SVG banner -->
+        <svg class="img-card-img" viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sg4" x1="0" y1="0" x2="320" y2="140" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#0a1020"/><stop offset="1" stop-color="#1a0820"/>
+            </linearGradient>
+          </defs>
+          <rect width="320" height="140" fill="url(#sg4)"/>
+          <!-- Progress bars -->
+          <rect x="40" y="30" width="160" height="8" rx="4" fill="rgba(255,255,255,0.05)"/>
+          <rect x="40" y="30" width="128" height="8" rx="4" fill="url(#pb1)"/>
+          <text x="210" y="38" fill="#22c55e" font-size="9" font-family="sans-serif">80%</text>
+          <text x="40" y="25" fill="#64748b" font-size="8" font-family="sans-serif">Endorphins</text>
+          <rect x="40" y="56" width="160" height="8" rx="4" fill="rgba(255,255,255,0.05)"/>
+          <rect x="40" y="56" width="100" height="8" rx="4" fill="url(#pb2)"/>
+          <text x="210" y="64" fill="#14b8a6" font-size="9" font-family="sans-serif">63%</text>
+          <text x="40" y="51" fill="#64748b" font-size="8" font-family="sans-serif">Cortisol reduction</text>
+          <rect x="40" y="82" width="160" height="8" rx="4" fill="rgba(255,255,255,0.05)"/>
+          <rect x="40" y="82" width="144" height="8" rx="4" fill="url(#pb3)"/>
+          <text x="210" y="90" fill="#a855f7" font-size="9" font-family="sans-serif">90%</text>
+          <text x="40" y="77" fill="#64748b" font-size="8" font-family="sans-serif">Sleep quality</text>
+          <!-- Running figure -->
+          <circle cx="270" cy="65" r="10" fill="rgba(249,115,22,0.4)" stroke="rgba(249,115,22,0.6)" stroke-width="1.5"/>
+          <path d="M260 78 L265 95 M265 95 L258 108 M265 95 L272 108" stroke="rgba(249,115,22,0.5)" stroke-width="2" stroke-linecap="round"/>
+          <path d="M255 72 L265 78 L272 68" stroke="rgba(249,115,22,0.5)" stroke-width="2" stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="pb1" x1="40" y1="0" x2="200" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#22c55e"/><stop offset="1" stop-color="#14b8a6"/></linearGradient>
+            <linearGradient id="pb2" x1="40" y1="0" x2="200" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#14b8a6"/><stop offset="1" stop-color="#3b82f6"/></linearGradient>
+            <linearGradient id="pb3" x1="40" y1="0" x2="200" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#a855f7"/><stop offset="1" stop-color="#f97316"/></linearGradient>
+          </defs>
+        </svg>
+        <div class="img-card-body">
+          <h4>🏃 Exercise Benefits</h4>
+          <p>Regular exercise is as effective as medication for mild-to-moderate depression. Even 20 min walks help significantly.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="sec-head"><h2>📊 Population Stress Analysis</h2><div class="sec-line"></div></div>
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="cch"><h3>Stress level distribution</h3><p>Population-level risk breakdown</p></div>
+        <div class="leg">
+          <span class="lp"><span class="ld" style="background:#ef4444"></span>High (>65%)</span>
+          <span class="lp"><span class="ld" style="background:#f59e0b"></span>Moderate</span>
+          <span class="lp"><span class="ld" style="background:#22c55e"></span>Low</span>
+        </div>
+        <div style="position:relative;height:200px"><canvas id="stressPie" role="img" aria-label="Stress distribution">High:28%, Moderate:42%, Low:30%</canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="cch"><h3>Work interference by mental health</h3><p>How often mental health disrupts work</p></div>
+        <div class="leg">
+          <span class="lp"><span class="ld" style="background:#14b8a6"></span>Sometimes</span>
+          <span class="lp"><span class="ld" style="background:#3b82f6"></span>Never</span>
+          <span class="lp"><span class="ld" style="background:#f59e0b"></span>Rarely</span>
+          <span class="lp"><span class="ld" style="background:#f97316"></span>Often</span>
+        </div>
+        <div style="position:relative;height:200px"><canvas id="interferBar" role="img" aria-label="Work interference">Sometimes 465, Never 213, Rarely 173, Often 144.</canvas></div>
+      </div>
+    </div>
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="cch"><h3>Age distribution of respondents</h3><p>Majority clustered in 25–35 age bracket</p></div>
+        <div class="leg"><span class="lp"><span class="ld" style="background:#a855f7"></span>Count per group</span></div>
+        <div style="position:relative;height:200px"><canvas id="ageBar" role="img" aria-label="Age distribution">15-25:217, 25-35:701, 35-45:277, 45-55:42, 55-80:14.</canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="cch"><h3>Employer mental health benefits</h3><p>Awareness of workplace support programs</p></div>
+        <div class="leg">
+          <span class="lp"><span class="ld" style="background:#14b8a6"></span>Yes · 477</span>
+          <span class="lp"><span class="ld" style="background:#475569"></span>Don't know · 408</span>
+          <span class="lp"><span class="ld" style="background:#ef4444"></span>No · 374</span>
+        </div>
+        <div style="position:relative;height:200px"><canvas id="benefitsDoughnut" role="img" aria-label="Benefits">Yes:477, Don't know:408, No:374.</canvas></div>
+      </div>
+    </div>
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="cch"><h3>Top countries represented</h3><p>US accounts for 59% of all responses</p></div>
+        <div class="leg"><span class="lp"><span class="ld" style="background:#22c55e"></span>Response count</span></div>
+        <div style="position:relative;height:220px"><canvas id="countryBar" role="img" aria-label="Countries">US 751, UK 185, Canada 72, Germany 45.</canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="cch"><h3>Lifestyle factors & stress impact</h3><p>Estimated contribution to mental health risk</p></div>
+        <div class="leg"><span class="lp"><span class="ld" style="background:#f97316"></span>Impact score (%)</span></div>
+        <div style="position:relative;height:220px"><canvas id="factorsBar" role="img" aria-label="Stress factors">Sleep:82%, Screen:74%, Work:68%, Family:61%, No exercise:55%, Hydration:42%</canvas></div>
+      </div>
+    </div>
+
+    <!-- WELLBEING wide cards -->
+    <div class="sec-head"><h2>🌿 Wellbeing at Work</h2><div class="sec-line"></div></div>
+    <div class="wellbeing-section">
+      <div class="wb-card">
+        <svg class="wb-card-img" viewBox="0 0 480 200" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="wbg1" x1="0" y1="0" x2="480" y2="200" gradientUnits="userSpaceOnUse"><stop stop-color="#0d1f3c"/><stop offset="1" stop-color="#071a10"/></linearGradient></defs>
+          <rect width="480" height="200" fill="url(#wbg1)"/>
+          <!-- Network nodes -->
+          <circle cx="100" cy="100" r="30" fill="rgba(20,184,166,0.08)" stroke="rgba(20,184,166,0.2)" stroke-width="1.5"/>
+          <circle cx="100" cy="100" r="15" fill="rgba(20,184,166,0.15)" stroke="rgba(20,184,166,0.4)" stroke-width="1.5"/>
+          <circle cx="100" cy="100" r="6" fill="rgba(20,184,166,0.6)"/>
+          <line x1="100" y1="100" x2="200" y2="60" stroke="rgba(20,184,166,0.2)" stroke-width="1"/>
+          <circle cx="200" cy="60" r="8" fill="rgba(20,184,166,0.3)" stroke="rgba(20,184,166,0.5)" stroke-width="1.5"/>
+          <line x1="100" y1="100" x2="180" y2="150" stroke="rgba(20,184,166,0.2)" stroke-width="1"/>
+          <circle cx="180" cy="150" r="8" fill="rgba(20,184,166,0.3)" stroke="rgba(20,184,166,0.5)" stroke-width="1.5"/>
+          <line x1="200" y1="60" x2="300" y2="80" stroke="rgba(20,184,166,0.15)" stroke-width="1"/>
+          <circle cx="300" cy="80" r="6" fill="rgba(168,85,247,0.4)" stroke="rgba(168,85,247,0.6)" stroke-width="1.5"/>
+          <line x1="180" y1="150" x2="300" y2="140" stroke="rgba(20,184,166,0.15)" stroke-width="1"/>
+          <circle cx="300" cy="140" r="6" fill="rgba(59,130,246,0.4)" stroke="rgba(59,130,246,0.6)" stroke-width="1.5"/>
+          <line x1="300" y1="80" x2="380" y2="100" stroke="rgba(168,85,247,0.15)" stroke-width="1"/>
+          <circle cx="380" cy="100" r="10" fill="rgba(168,85,247,0.15)" stroke="rgba(168,85,247,0.35)" stroke-width="1.5"/>
+          <!-- Upward trend -->
+          <path d="M260 170 L300 145 L340 135 L380 115 L420 90 L460 70" stroke="rgba(34,197,94,0.4)" stroke-width="2" fill="none" stroke-linecap="round" stroke-dasharray="6 4"/>
+        </svg>
+        <div class="wb-card-overlay"></div>
+        <div class="wb-card-body">
+          <div class="wb-badge" style="background:rgba(20,184,166,0.2);color:var(--teal)">🤝 Social Connection</div>
+          <h3>Strong social support reduces mental health risk by 50%</h3>
+          <p>Isolation amplifies stress hormones and worsens outcomes. Regular social contact is a protective factor.</p>
+        </div>
+      </div>
+      <div class="wb-card">
+        <svg class="wb-card-img" viewBox="0 0 480 200" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="wbg2" x1="0" y1="0" x2="480" y2="200" gradientUnits="userSpaceOnUse"><stop stop-color="#1a0d00"/><stop offset="1" stop-color="#0d1729"/></linearGradient></defs>
+          <rect width="480" height="200" fill="url(#wbg2)"/>
+          <!-- Balance scale -->
+          <line x1="240" y1="40" x2="240" y2="130" stroke="rgba(168,85,247,0.4)" stroke-width="2"/>
+          <line x1="140" y1="90" x2="340" y2="90" stroke="rgba(168,85,247,0.4)" stroke-width="2"/>
+          <circle cx="240" cy="40" r="5" fill="rgba(168,85,247,0.6)"/>
+          <!-- Left pan (overloaded - work) -->
+          <path d="M100 90 Q140 110 180 90" stroke="rgba(239,68,68,0.5)" stroke-width="2" fill="rgba(239,68,68,0.08)"/>
+          <rect x="105" y="98" width="70" height="8" rx="3" fill="rgba(239,68,68,0.3)"/>
+          <rect x="112" y="88" width="55" height="8" rx="3" fill="rgba(239,68,68,0.4)"/>
+          <text x="140" y="125" text-anchor="middle" fill="#ef4444" font-size="9" font-family="sans-serif">WORK</text>
+          <!-- Right pan (light - life) -->
+          <path d="M300 90 Q340 95 380 90" stroke="rgba(34,197,94,0.5)" stroke-width="2" fill="rgba(34,197,94,0.05)"/>
+          <rect x="320" y="88" width="40" height="8" rx="3" fill="rgba(34,197,94,0.3)"/>
+          <text x="340" y="110" text-anchor="middle" fill="#22c55e" font-size="9" font-family="sans-serif">LIFE</text>
+          <!-- Glow -->
+          <circle cx="240" cy="90" r="60" fill="none" stroke="rgba(168,85,247,0.08)" stroke-width="20"/>
+          <!-- Stats -->
+          <text x="80" y="170" fill="#64748b" font-size="9" font-family="sans-serif">10+ hrs/day work = 2× burnout risk</text>
+          <text x="280" y="170" fill="#64748b" font-size="9" font-family="sans-serif">8-9 hrs = optimal performance</text>
+        </svg>
+        <div class="wb-card-overlay"></div>
+        <div class="wb-card-body">
+          <div class="wb-badge" style="background:rgba(168,85,247,0.2);color:var(--purple)">⚖️ Work-Life Balance</div>
+          <h3>Working 10+ hours doubles burnout risk</h3>
+          <p>Setting clear boundaries between work and rest is one of the most impactful interventions for mental health.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-banner">
+      <div style="font-family:var(--font-head);font-size:1.4rem;font-weight:800;margin-bottom:8px">Ready to assess your personal mental health?</div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:20px;max-width:500px;margin-left:auto;margin-right:auto">Answer questions about your lifestyle, habits, sleep, and more. Get an AI-powered risk score with personalised recommendations.</p>
+      <button class="btn btn-teal btn-lg" onclick="showPage('assessment')">Start Your Assessment →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     ASSESSMENT PAGE
+══════════════════════════════════════ -->
+<div class="page" id="page-assessment">
+  <div class="container" style="max-width:860px">
+    <div class="sec-head" style="margin-top:1.5rem"><h2>📋 Personal Assessment</h2><div class="sec-line"></div></div>
+
+    <!-- Assessment hero banner -->
+    <div style="border-radius:18px;overflow:hidden;margin-bottom:20px;border:1px solid rgba(255,255,255,0.07)">
+      <svg viewBox="0 0 860 160" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block">
+        <defs>
+          <linearGradient id="ab1" x1="0" y1="0" x2="860" y2="160" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#07101f"/><stop offset="1" stop-color="#120820"/>
+          </linearGradient>
+          <linearGradient id="ab2" x1="0" y1="80" x2="860" y2="80" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#14b8a6" stop-opacity="0"/><stop offset="0.5" stop-color="#14b8a6" stop-opacity="0.08"/><stop offset="1" stop-color="#a855f7" stop-opacity="0"/>
+          </linearGradient>
+          <filter id="agf"><feGaussianBlur stdDeviation="3"/></filter>
+        </defs>
+        <rect width="860" height="160" fill="url(#ab1)"/>
+        <rect width="860" height="160" fill="url(#ab2)"/>
+        <!-- Grid dots -->
+        <pattern id="agrid" width="30" height="30" patternUnits="userSpaceOnUse">
+          <circle cx="15" cy="15" r="1" fill="rgba(255,255,255,0.04)"/>
+        </pattern>
+        <rect width="860" height="160" fill="url(#agrid)"/>
+        <!-- Left: clipboard icon -->
+        <rect x="40" y="38" width="60" height="80" rx="10" fill="rgba(20,184,166,0.08)" stroke="rgba(20,184,166,0.3)" stroke-width="1.5"/>
+        <rect x="55" y="30" width="30" height="14" rx="5" fill="rgba(20,184,166,0.15)" stroke="rgba(20,184,166,0.4)" stroke-width="1.2"/>
+        <line x1="52" y1="65" x2="88" y2="65" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="52" y1="78" x2="88" y2="78" stroke="rgba(255,255,255,0.1)" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="52" y1="91" x2="75" y2="91" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="47" cy="65" r="3" fill="#14b8a6" opacity="0.7"/>
+        <circle cx="47" cy="78" r="3" fill="#14b8a6" opacity="0.5"/>
+        <circle cx="47" cy="91" r="3" fill="#14b8a6" opacity="0.3"/>
+        <!-- Step pills -->
+        <rect x="130" y="58" width="100" height="30" rx="8" fill="rgba(20,184,166,0.1)" stroke="rgba(20,184,166,0.3)" stroke-width="1"/>
+        <circle cx="148" cy="73" r="8" fill="rgba(20,184,166,0.2)" stroke="#14b8a6" stroke-width="1.2"/>
+        <text x="148" y="77" text-anchor="middle" fill="#14b8a6" font-size="9" font-weight="700" font-family="sans-serif">1</text>
+        <text x="168" y="77" fill="rgba(255,255,255,0.6)" font-size="9" font-family="sans-serif">Basic Info</text>
+        <line x1="234" y1="73" x2="250" y2="73" stroke="rgba(255,255,255,0.15)" stroke-width="1" stroke-dasharray="3,2"/>
+        <rect x="254" y="58" width="110" height="30" rx="8" fill="rgba(168,85,247,0.08)" stroke="rgba(168,85,247,0.25)" stroke-width="1"/>
+        <circle cx="272" cy="73" r="8" fill="rgba(168,85,247,0.2)" stroke="#a855f7" stroke-width="1.2"/>
+        <text x="272" y="77" text-anchor="middle" fill="#a855f7" font-size="9" font-weight="700" font-family="sans-serif">2</text>
+        <text x="292" y="77" fill="rgba(255,255,255,0.6)" font-size="9" font-family="sans-serif">Lifestyle</text>
+        <line x1="368" y1="73" x2="384" y2="73" stroke="rgba(255,255,255,0.15)" stroke-width="1" stroke-dasharray="3,2"/>
+        <rect x="388" y="58" width="110" height="30" rx="8" fill="rgba(249,115,22,0.08)" stroke="rgba(249,115,22,0.25)" stroke-width="1"/>
+        <circle cx="406" cy="73" r="8" fill="rgba(249,115,22,0.2)" stroke="#f97316" stroke-width="1.2"/>
+        <text x="406" y="77" text-anchor="middle" fill="#f97316" font-size="9" font-weight="700" font-family="sans-serif">3</text>
+        <text x="426" y="77" fill="rgba(255,255,255,0.6)" font-size="9" font-family="sans-serif">Health</text>
+        <line x1="502" y1="73" x2="518" y2="73" stroke="rgba(255,255,255,0.15)" stroke-width="1" stroke-dasharray="3,2"/>
+        <rect x="522" y="58" width="110" height="30" rx="8" fill="rgba(59,130,246,0.08)" stroke="rgba(59,130,246,0.25)" stroke-width="1"/>
+        <circle cx="540" cy="73" r="8" fill="rgba(59,130,246,0.2)" stroke="#3b82f6" stroke-width="1.2"/>
+        <text x="540" y="77" text-anchor="middle" fill="#3b82f6" font-size="9" font-weight="700" font-family="sans-serif">4</text>
+        <text x="560" y="77" fill="rgba(255,255,255,0.6)" font-size="9" font-family="sans-serif">Wellbeing</text>
+        <!-- Right: brain icon -->
+        <circle cx="760" cy="80" r="45" fill="rgba(168,85,247,0.06)" filter="url(#agf)"/>
+        <path d="M738 84 C736 74 737 64 741 57 C746 49 752 45 759 44 C763 43 767 44 770 47 L770 88 C766 90 761 90 756 88 C748 86 739 85 738 84Z" fill="rgba(168,85,247,0.1)" stroke="rgba(168,85,247,0.35)" stroke-width="1.2"/>
+        <path d="M782 84 C784 74 783 64 779 57 C774 49 768 45 761 44 C757 43 753 44 750 47 L750 88 C754 90 759 90 764 88 C772 86 781 85 782 84Z" fill="rgba(20,184,166,0.1)" stroke="rgba(20,184,166,0.35)" stroke-width="1.2"/>
+        <path d="M726 95 L733 95 L736 89 L739 101 L742 86 L745 95 L756 95 L760 89 L764 101 L768 91 L775 95 L782 95 L786 90 L789 100 L793 95 L800 95" stroke="url(#ab2)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Title text -->
+        <text x="430" y="35" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="14" font-weight="700" font-family="Syne,sans-serif">Your Personal Mental Health Assessment</text>
+        <text x="430" y="52" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="10" font-family="Inter,sans-serif">Complete all 4 steps · Results are private and AI-powered</text>
+        <text x="430" y="125" text-anchor="middle" fill="rgba(255,255,255,0.2)" font-size="9" font-family="Inter,sans-serif">🔒 Your data stays in your browser · No account needed</text>
+      </svg>
+    </div>
+
+    <div class="form-wrap">
+      <div class="form-header">
+        <h2>Tell us about yourself</h2>
+        <p>Step <span id="stepNum">1</span> of 4 — <span id="stepTitle">Basic Information</span></p>
+        <div class="step-indicators">
+          <div class="step-dot active" id="sd0" onclick="gotoStep(0)"></div>
+          <div class="step-dot" id="sd1" onclick="gotoStep(1)"></div>
+          <div class="step-dot" id="sd2" onclick="gotoStep(2)"></div>
+          <div class="step-dot" id="sd3" onclick="gotoStep(3)"></div>
+        </div>
+      </div>
+
+      <!-- Step 1 -->
+      <div class="form-step active" id="step0">
+        <div class="form-grid">
+          <div class="form-group fg-full">
+            <label>Full name <span class="req">*</span></label>
+            <input type="text" class="form-control" id="f_name" placeholder="Enter your full name">
+          </div>
+          <div class="form-group">
+            <label>Age <span class="req">*</span></label>
+            <div class="range-row">
+              <input type="range" class="form-control" id="f_age" min="10" max="80" value="25" oninput="document.getElementById('f_age_val').textContent=this.value">
+              <span class="range-val" id="f_age_val">25</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Gender <span class="req">*</span></label>
+            <div class="radio-group">
+              <div class="radio-opt" onclick="selectRadio(this,'f_gender','Male')">♂ Male</div>
+              <div class="radio-opt" onclick="selectRadio(this,'f_gender','Female')">♀ Female</div>
+              <div class="radio-opt" onclick="selectRadio(this,'f_gender','Other')">⊕ Other</div>
+            </div>
+            <input type="hidden" id="f_gender">
+          </div>
+          <div class="form-group">
+            <label>Occupation</label>
+            <select class="form-control" id="f_occ">
+              <option value="">Select occupation</option>
+              <option>Software Engineer</option><option>Data Scientist</option>
+              <option>Designer</option><option>Manager / Lead</option>
+              <option>Student</option><option>Healthcare Worker</option>
+              <option>Teacher / Educator</option><option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Work setting</label>
+            <div class="radio-group">
+              <div class="radio-opt" onclick="selectRadio(this,'f_work_mode','Office')">🏢 Office</div>
+              <div class="radio-opt" onclick="selectRadio(this,'f_work_mode','Remote')">🏠 Remote</div>
+              <div class="radio-opt" onclick="selectRadio(this,'f_work_mode','Hybrid')">🔄 Hybrid</div>
+            </div>
+            <input type="hidden" id="f_work_mode">
+          </div>
+        </div>
+        <div class="form-nav">
+          <span class="step-info">Step 1 of 4 · Basic info</span>
+          <button class="btn btn-teal" onclick="nextStep(1)">Next →</button>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="form-step" id="step1">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Daily working hours</label>
+            <div class="range-row">
+              <input type="range" class="form-control" id="f_work_hrs" min="0" max="18" value="8" oninput="document.getElementById('f_work_hrs_v').textContent=this.value+'h'">
+              <span class="range-val" id="f_work_hrs_v">8h</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Sleeping hours per night</label>
+            <div class="range-row">
+              <input type="range" class="form-control" id="f_sleep" min="2" max="12" value="7" oninput="document.getElementById('f_sleep_v').textContent=this.value+'h'">
+              <span class="range-val" id="f_sleep_v">7h</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Daily screen time (hrs)</label>
+            <div class="range-row">
+              <input type="range" class="form-control" id="f_screen" min="0" max="16" value="6" oninput="document.getElementById('f_screen_v').textContent=this.value+'h'">
+              <span class="range-val" id="f_screen_v">6h</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Water intake (glasses/day)</label>
+            <div class="range-row">
+              <input type="range" class="form-control" id="f_water" min="0" max="15" value="6" oninput="document.getElementById('f_water_v').textContent=this.value">
+              <span class="range-val" id="f_water_v">6</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Exercise frequency</label>
+            <div class="radio-group">
+              <div class="radio-opt" onclick="selectRadio(this,'f_exercise','Daily')">Daily</div>
+              <div class="radio-opt" onclick="selectRadio(this,'f_exercise','Sometimes')">Sometimes</div>
+              <div class="radio-opt" onclick="selectRadio(this,'f_exercise','Rarely')">Rarely</div>
+              <div class="radio-opt" onclick="selectRadio(this,'f_exercise','Never')">Never</div>
+            </div>
+            <input type="hidden" id="f_exercise">
+          </div>
+          <div class="form-group">
+            <label>Diet quality</label>
+            <div class="radio-group">
+              <div class="radio-opt" onclick="selectRadio(this,'f_diet','Healthy')">🥗 Healthy</div>
+              <div class="radio-opt" onclick="selectRadio(this,'f_diet','Average')">🍱 Average</div>
+              <div class="radio-opt" onclick="selectRadio(this,'f_diet','Poor')">🍔 Poor</div>
+            </div>
+            <input type="hidden" id="f_diet">
+          </div>
+        </div>
+        <div class="form-nav">
+          <button class="btn btn-ghost" onclick="nextStep(0)">← Back</button>
+          <span class="step-info">Step 2 of 4 · Lifestyle</span>
+          <button class="btn btn-teal" onclick="nextStep(2)">Next →</button>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="form-step" id="step2">
+        <div class="form-grid">
+          <div class="form-group fg-full">
+            <label>Bad habits (select all that apply)</label>
+            <div class="tag-group" id="badHabits">
+              <div class="tag" onclick="toggleTag(this,'h_smoking')">🚬 Smoking</div>
+              <div class="tag" onclick="toggleTag(this,'h_alcohol')">🍺 Alcohol</div>
+              <div class="tag" onclick="toggleTag(this,'h_caffeine')">☕ Excess caffeine</div>
+              <div class="tag" onclick="toggleTag(this,'h_gambling')">🎲 Gambling</div>
+              <div class="tag" onclick="toggleTag(this,'h_social')">📱 Social media addiction</div>
+              <div class="tag" onclick="toggleTag(this,'h_junk')">🍔 Junk food</div>
+              <div class="tag" onclick="toggleTag(this,'h_none')">✅ None</div>
+            </div>
+            <input type="hidden" id="f_bad_habits" value="">
+          </div>
+          <div class="form-group fg-full">
+            <label>Existing medical conditions</label>
+            <div class="tag-group" id="diseases">
+              <div class="tag" onclick="toggleTag(this,'d_anxiety')">😰 Anxiety</div>
+              <div class="tag" onclick="toggleTag(this,'d_depression')">😔 Depression</div>
+              <div class="tag" onclick="toggleTag(this,'d_diabetes')">💉 Diabetes</div>
+              <div class="tag" onclick="toggleTag(this,'d_hypertension')">❤️ Hypertension</div>
+              <div class="tag" onclick="toggleTag(this,'d_insomnia')">😴 Insomnia</div>
+              <div class="tag" onclick="toggleTag(this,'d_obesity')">⚖️ Obesity</div>
+              <div class="tag" onclick="toggleTag(this,'d_pain')">🤕 Chronic pain</div>
+              <div class="tag" onclick="toggleTag(this,'d_none')">✅ None</div>
+            </div>
+            <input type="hidden" id="f_diseases" value="">
+          </div>
+          <div class="form-group">
+            <label>Family history of mental illness</label>
+            <div class="radio-group">
+              <div class="radio-opt" onclick="selectRadio(this,'f_fam_hist','Yes')">Yes</div>
+              <div class="radio-opt" onclick="selectRadio(this,'f_fam_hist','No')">No</div>
+              <div class="radio-opt" onclick="selectRadio(this,'f_fam_hist','Unknown')">Unknown</div>
+            </div>
+            <input type="hidden" id="f_fam_hist">
+          </div>
+          <div class="form-group">
+            <label>Currently under stress?</label>
+            <div class="radio-group">
+              <div class="radio-opt" onclick="selectRadio(this,'f_stressed','Yes')">Yes</div>
+              <div class="radio-opt" onclick="selectRadio(this,'f_stressed','Somewhat')">Somewhat</div>
+              <div class="radio-opt" onclick="selectRadio(this,'f_stressed','No')">No</div>
+            </div>
+            <input type="hidden" id="f_stressed">
+          </div>
+        </div>
+        <div class="form-nav">
+          <button class="btn btn-ghost" onclick="nextStep(1)">← Back</button>
+          <span class="step-info">Step 3 of 4 · Health</span>
+          <button class="btn btn-teal" onclick="nextStep(3)">Next →</button>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="form-step" id="step3">
+        <div class="form-grid">
+          <div class="form-group fg-full">
+            <label>How would you rate your mood this week?</label>
+            <div class="radio-group">
+              <div class="radio-opt" onclick="selectRadio(this,'f_mood','Very Happy')">😄 Very happy</div>
+              <div class="radio-opt" onclick="selectRadio(this,'f_mood','Good')">😊 Good</div>
+              <div class="radio-opt" onclick="selectRadio(this,'f_mood','Neutral')">😐 Neutral</div>
+              <div class="radio-opt" onclick="selectRadio(this,'f_mood','Low')">😟 Low</div>
+              <div class="radio-opt" onclick="selectRadio(this,'f_mood','Very Low')">😢 Very low</div>
+            </div>
+            <input type="hidden" id="f_mood">
+          </div>
+          <div class="form-group">
+            <label>Social support level</label>
+            <div class="radio-group">
+              <div class="radio-opt" onclick="selectRadio(this,'f_social','Strong')">💪 Strong</div>
+              <div class="radio-opt" onclick="selectRadio(this,'f_social','Moderate')">🤝 Moderate</div>
+              <div class="radio-opt" onclick="selectRadio(this,'f_social','Weak')">😐 Weak</div>
+              <div class="radio-opt" onclick="selectRadio(this,'f_social','None')">😶 None</div>
+            </div>
+            <input type="hidden" id="f_social">
+          </div>
+          <div class="form-group">
+            <label>Sought mental health help before?</label>
+            <div class="radio-group">
+              <div class="radio-opt" onclick="selectRadio(this,'f_prev_treatment','Yes')">Yes</div>
+              <div class="radio-opt" onclick="selectRadio(this,'f_prev_treatment','No')">No</div>
+              <div class="radio-opt" onclick="selectRadio(this,'f_prev_treatment','Currently')">Currently</div>
+            </div>
+            <input type="hidden" id="f_prev_treatment">
+          </div>
+          <div class="form-group fg-full">
+            <label>Anything else you'd like to share?</label>
+            <textarea class="form-control" id="f_notes" rows="3" placeholder="Optional — symptoms, concerns, or additional context…" style="resize:vertical"></textarea>
+          </div>
+        </div>
+        <div class="form-nav">
+          <button class="btn btn-ghost" onclick="nextStep(2)">← Back</button>
+          <span class="step-info">Step 4 of 4 · Wellbeing</span>
+          <button class="btn btn-purple btn-lg" onclick="runAnalysis()">🔍 Analyse Now</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="result-wrap" id="resultWrap">
+      <div class="result-hero" id="resultHero">
+        <div>
+          <div class="result-tag" id="resultTag">Loading…</div>
+          <h2 id="resultTitle">Calculating…</h2>
+          <p id="resultDesc"></p>
+        </div>
+        <div class="risk-ring" id="riskRing">
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10"/>
+            <circle cx="60" cy="60" r="50" fill="none" stroke-width="10" id="riskArc" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1),stroke .4s"/>
+          </svg>
+          <div class="risk-ring-val">
+            <div class="pct" id="ringPct">0%</div>
+            <div class="lbl">Risk score</div>
+          </div>
+        </div>
+      </div>
+      <div class="result-cards" id="resultCards"></div>
+      <div class="chart-grid" id="resultCharts">
+        <div class="chart-card">
+          <div class="cch"><h3>Your stress factor radar</h3><p>How your lifestyle contributes to your score</p></div>
+          <div style="position:relative;height:220px"><canvas id="patientRadar"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="cch"><h3>Your score vs population</h3><p>Comparison against survey population risk levels</p></div>
+          <div style="position:relative;height:220px"><canvas id="patientCompare"></canvas></div>
+        </div>
+      </div>
+      <div class="advice-grid" id="adviceGrid"></div>
+      <div style="text-align:center;padding:20px 0">
+        <button class="btn btn-ghost" onclick="resetForm()" style="margin-right:10px">← Retake</button>
+        <button class="btn btn-teal" onclick="showPage('chatbot')">Chat with AI about results →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     CHATBOT PAGE
+══════════════════════════════════════ -->
+<div class="page" id="page-chatbot">
+  <div class="container" style="max-width:800px">
+    <div class="sec-head" style="margin-top:1.5rem"><h2>🤖 AI Mental Health Companion</h2><div class="sec-line"></div></div>
+
+    <!-- Chatbot header banner -->
+    <div style="border-radius:18px;overflow:hidden;margin-bottom:20px;border:1px solid rgba(255,255,255,0.07)">
+      <svg viewBox="0 0 800 130" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block">
+        <defs>
+          <linearGradient id="cb1" x1="0" y1="0" x2="800" y2="130" gradientUnits="userSpaceOnUse"><stop stop-color="#07101f"/><stop offset="1" stop-color="#0d1829"/></linearGradient>
+          <linearGradient id="cb2" x1="0" y1="65" x2="800" y2="65" gradientUnits="userSpaceOnUse"><stop stop-color="#14b8a6" stop-opacity="0.1"/><stop offset="0.5" stop-color="#a855f7" stop-opacity="0.08"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0.1"/></linearGradient>
+        </defs>
+        <rect width="800" height="130" fill="url(#cb1)"/>
+        <rect width="800" height="130" fill="url(#cb2)"/>
+        <rect x="32" y="28" width="120" height="32" rx="10" fill="rgba(20,184,166,0.1)" stroke="rgba(20,184,166,0.25)" stroke-width="1"/>
+        <text x="92" y="49" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="10" font-family="Inter,sans-serif">How are you feeling?</text>
+        <rect x="32" y="70" width="100" height="28" rx="10" fill="rgba(168,85,247,0.1)" stroke="rgba(168,85,247,0.25)" stroke-width="1"/>
+        <text x="82" y="89" text-anchor="middle" fill="rgba(255,255,255,0.45)" font-size="10" font-family="Inter,sans-serif">I can help you ð§ </text>
+        <circle cx="400" cy="65" r="40" fill="rgba(20,184,166,0.06)" stroke="rgba(20,184,166,0.15)" stroke-width="1"/>
+        <circle cx="400" cy="65" r="28" fill="rgba(168,85,247,0.08)" stroke="rgba(168,85,247,0.2)" stroke-width="1"/>
+        <circle cx="400" cy="65" r="18" fill="rgba(7,16,31,0.9)" stroke="rgba(20,184,166,0.4)" stroke-width="1.5"/>
+        <text x="400" y="71" text-anchor="middle" font-size="16">&#129504;</text>
+        <circle cx="400" cy="25" r="3.5" fill="#14b8a6" opacity="0.7"><animateTransform attributeName="transform" type="rotate" from="0 400 65" to="360 400 65" dur="6s" repeatCount="indefinite"/></circle>
+        <circle cx="440" cy="65" r="2.5" fill="#a855f7" opacity="0.6"><animateTransform attributeName="transform" type="rotate" from="90 400 65" to="450 400 65" dur="4s" repeatCount="indefinite"/></circle>
+        <rect x="490" y="25" width="150" height="26" rx="6" fill="rgba(20,184,166,0.1)" stroke="rgba(20,184,166,0.25)" stroke-width="1"/>
+        <text x="507" y="42" fill="#14b8a6" font-size="10" font-family="Inter,sans-serif">&#x1F4AC; Mental health Q&amp;A</text>
+        <rect x="490" y="59" width="160" height="26" rx="6" fill="rgba(168,85,247,0.1)" stroke="rgba(168,85,247,0.25)" stroke-width="1"/>
+        <text x="507" y="76" fill="#a855f7" font-size="10" font-family="Inter,sans-serif">&#x1F4CA; Interpret your results</text>
+        <rect x="490" y="93" width="150" height="26" rx="6" fill="rgba(59,130,246,0.1)" stroke="rgba(59,130,246,0.25)" stroke-width="1"/>
+        <text x="507" y="110" fill="#3b82f6" font-size="10" font-family="Inter,sans-serif">&#x1F319; Sleep &amp; stress tips</text>
+        <text x="400" y="15" text-anchor="middle" fill="rgba(255,255,255,0.4)" font-size="11" font-weight="600" font-family="Syne,sans-serif">AI-POWERED · PRIVATE · AVAILABLE 24/7</text>
+      </svg>
+    </div>
+
+    <div class="chat-wrap">
+      <div class="chat-head">
+        <div class="chat-avatar">🧠</div>
+        <div class="chat-head-info">
+          <div class="name">MindScope AI</div>
+          <div class="status"><span class="online-dot"></span>Online · Powered by Claude</div>
+        </div>
+      </div>
+      <div class="chat-body" id="chatBody">
+        <div class="chat-msg bot">
+          <div class="msg-av">🧠</div>
+          <div class="msg-bubble">Hi! I'm your MindScope AI companion 👋<br>I can help you understand mental health, interpret your results, or discuss how you're feeling. What would you like to explore?</div>
+        </div>
+      </div>
+      <div class="quick-replies" id="quickReplies">
+        <div class="qr" onclick="sendQuick('What are signs of high stress?')">Signs of stress</div>
+        <div class="qr" onclick="sendQuick('How much sleep do I need?')">Sleep advice</div>
+        <div class="qr" onclick="sendQuick('How can I reduce screen time?')">Screen time tips</div>
+        <div class="qr" onclick="sendQuick('What does family history mean for mental health?')">Family history</div>
+        <div class="qr" onclick="sendQuick('Tell me relaxation techniques')">Relaxation tips</div>
+        <div class="qr" onclick="sendQuick('Tell me about my assessment results')">My results</div>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" class="chat-input" id="chatInput" placeholder="Ask anything about mental health…" onkeydown="if(event.key==='Enter')sendChat()">
+        <button class="btn-send" onclick="sendChat()">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── NAV ── */
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ── CHARTS ── */
+const CC={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}};
+const gc='rgba(255,255,255,0.05)',tc='#475569',tf={size:11,family:'Inter'};
+
+new Chart(document.getElementById('stressPie'),{type:'pie',data:{labels:['High (>65%)','Moderate (45–65%)','Low (<45%)'],datasets:[{data:[28,42,30],backgroundColor:['#ef4444','#f59e0b','#22c55e'],borderWidth:2,borderColor:'#111e33',hoverOffset:8}]},options:{...CC}});
+new Chart(document.getElementById('interferBar'),{type:'bar',data:{labels:['Sometimes','Never','Rarely','Often'],datasets:[{data:[465,213,173,144],backgroundColor:['#14b8a6','#3b82f6','#f59e0b','#f97316'],borderRadius:6,borderSkipped:false}]},options:{...CC,scales:{x:{grid:{display:false},ticks:{color:tc,font:tf}},y:{grid:{color:gc},ticks:{color:tc,font:tf},border:{display:false}}}}});
+new Chart(document.getElementById('ageBar'),{type:'bar',data:{labels:['15–25','25–35','35–45','45–55','55–80'],datasets:[{data:[217,701,277,42,14],backgroundColor:'#a855f7',borderRadius:6,borderSkipped:false}]},options:{...CC,scales:{x:{grid:{display:false},ticks:{color:tc,font:tf}},y:{grid:{color:gc},ticks:{color:tc,font:tf},border:{display:false}}}}});
+new Chart(document.getElementById('benefitsDoughnut'),{type:'doughnut',data:{labels:["Yes","Don't know","No"],datasets:[{data:[477,408,374],backgroundColor:['#14b8a6','#475569','#ef4444'],borderWidth:2,borderColor:'#111e33',hoverOffset:6}]},options:{...CC,cutout:'62%'}});
+new Chart(document.getElementById('countryBar'),{type:'bar',data:{labels:['US','UK','Canada','Germany','Netherlands','Ireland','Australia'],datasets:[{data:[751,185,72,45,27,27,21],backgroundColor:'#22c55e',borderRadius:6,borderSkipped:false}]},options:{...CC,indexAxis:'y',scales:{x:{grid:{color:gc},ticks:{color:tc,font:tf},border:{display:false}},y:{grid:{display:false},ticks:{color:tc,font:tf}}}}});
+new Chart(document.getElementById('factorsBar'),{type:'bar',data:{labels:['Sleep deprivation','Screen time','Overworking','Family history','No exercise','Poor hydration'],datasets:[{data:[82,74,68,61,55,42],backgroundColor:['#ef4444','#f97316','#f59e0b','#a855f7','#3b82f6','#14b8a6'],borderRadius:6,borderSkipped:false}]},options:{...CC,indexAxis:'y',scales:{x:{grid:{color:gc},ticks:{color:tc,font:tf},border:{display:false},max:100},y:{grid:{display:false},ticks:{color:tc,font:tf}}}}});
+
+/* ── FORM ── */
+let curStep=0;
+const stepTitles=['Basic Information','Lifestyle Habits','Health Conditions','Wellbeing & Mood'];
+function gotoStep(n){
+  document.getElementById('step'+curStep).classList.remove('active');
+  curStep=n;
+  document.getElementById('step'+n).classList.add('active');
+  document.getElementById('stepNum').textContent=n+1;
+  document.getElementById('stepTitle').textContent=stepTitles[n];
+  for(let i=0;i<4;i++){const d=document.getElementById('sd'+i);d.className='step-dot'+(i<n?' done':i===n?' active':'');}
+}
+function nextStep(n){gotoStep(n);}
+function selectRadio(el,id,val){
+  el.closest('.radio-group').querySelectorAll('.radio-opt').forEach(e=>e.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById(id).value=val;
+}
+function toggleTag(el,key){
+  if(key.endsWith('_none')){
+    const grp=el.closest('.tag-group');
+    grp.querySelectorAll('.tag.sel').forEach(t=>t.classList.remove('sel'));
+    el.classList.add('sel');
+    const hid=grp.id==='badHabits'?'f_bad_habits':'f_diseases';
+    document.getElementById(hid).value='None';return;
+  }
+  const grp=el.closest('.tag-group');
+  const noneT=[...grp.querySelectorAll('.tag')].find(t=>t.getAttribute('onclick')&&t.getAttribute('onclick').includes('_none'));
+  if(noneT)noneT.classList.remove('sel');
+  el.classList.toggle('sel');
+  const hid=grp.id==='badHabits'?'f_bad_habits':'f_diseases';
+  document.getElementById(hid).value=[...grp.querySelectorAll('.tag.sel')].map(t=>t.textContent.trim()).join(', ')||'';
+}
+
+/* ── ANALYSIS ── */
+function runAnalysis(){
+  const name=document.getElementById('f_name').value||'Friend';
+  const age=parseInt(document.getElementById('f_age').value)||25;
+  const workHrs=parseInt(document.getElementById('f_work_hrs').value)||8;
+  const sleep=parseInt(document.getElementById('f_sleep').value)||7;
+  const screen=parseInt(document.getElementById('f_screen').value)||6;
+  const water=parseInt(document.getElementById('f_water').value)||6;
+  const exercise=document.getElementById('f_exercise').value;
+  const diet=document.getElementById('f_diet').value;
+  const famHist=document.getElementById('f_fam_hist').value;
+  const stressed=document.getElementById('f_stressed').value;
+  const mood=document.getElementById('f_mood').value;
+  const social=document.getElementById('f_social').value;
+  const badHabits=document.getElementById('f_bad_habits').value;
+  const diseases=document.getElementById('f_diseases').value;
+
+  document.getElementById('loadingOverlay').classList.add('show');
+  setTimeout(()=>{
+    document.getElementById('loadingOverlay').classList.remove('show');
+    let score=28;
+    if(workHrs>12)score+=18;else if(workHrs>9)score+=10;
+    if(sleep<5)score+=20;else if(sleep<6)score+=12;else if(sleep<7)score+=6;else if(sleep>=8)score-=5;
+    if(screen>10)score+=14;else if(screen>7)score+=8;else if(screen<3)score-=3;
+    if(water<4)score+=10;else if(water>=8)score-=5;
+    if(exercise==='Never')score+=12;else if(exercise==='Rarely')score+=6;else if(exercise==='Daily')score-=8;
+    if(diet==='Poor')score+=10;else if(diet==='Healthy')score-=5;
+    if(famHist==='Yes')score+=15;else if(famHist==='Unknown')score+=5;
+    if(stressed==='Yes')score+=15;else if(stressed==='Somewhat')score+=7;
+    const moodMap={'Very Happy':-10,'Good':-5,'Neutral':0,'Low':12,'Very Low':20};
+    score+=(moodMap[mood]||0);
+    if(social==='None')score+=12;else if(social==='Weak')score+=7;else if(social==='Strong')score-=6;
+    if(badHabits&&badHabits!=='None'){const hc=(badHabits.match(/,/g)||[]).length+1;score+=hc*4;}
+    if(diseases&&diseases!=='None'){if(diseases.includes('Anxiety'))score+=12;if(diseases.includes('Depression'))score+=15;if(diseases.includes('Insomnia'))score+=8;}
+    score=Math.max(5,Math.min(95,Math.round(score)));
+
+    let riskLevel,riskColor,riskBg;
+    if(score>=70){riskLevel='High Risk';riskColor='#ef4444';riskBg='rgba(239,68,68,0.15)';}
+    else if(score>=45){riskLevel='Moderate Risk';riskColor='#f59e0b';riskBg='rgba(245,158,11,0.15)';}
+    else{riskLevel='Low Risk';riskColor='#22c55e';riskBg='rgba(34,197,94,0.15)';}
+
+    const tag=document.getElementById('resultTag');
+    tag.textContent=riskLevel;tag.style.background=riskBg;tag.style.color=riskColor;tag.style.border='1px solid '+riskColor+'44';
+    document.getElementById('resultTitle').textContent=`${name}, your mental stress score is ${score}%`;
+    const descs={'High Risk':`Your responses indicate significant mental health strain. Key contributors: ${sleep<6?'sleep deprivation ('+sleep+'h), ':''}${workHrs>10?'overworking ('+workHrs+'h/day), ':''}${famHist==='Yes'?'family history, ':''}${stressed==='Yes'?'active stress. ':''}We strongly recommend speaking with a mental health professional.`,'Moderate Risk':`Moderate mental health stress detected. Focus on improving sleep patterns, reducing screen time, and building a consistent exercise routine. Small daily changes compound over time.`,'Low Risk':`Your responses indicate low mental health risk — great work! Maintaining healthy sleep, staying socially connected, and limiting screen time will keep you in this range.`};
+    document.getElementById('resultDesc').textContent=descs[riskLevel];
+
+    document.getElementById('riskArc').setAttribute('stroke-dashoffset',314-(314*score/100));
+    document.getElementById('riskArc').setAttribute('stroke',riskColor);
+    document.getElementById('ringPct').textContent=score+'%';
+    document.getElementById('ringPct').style.color=riskColor;
+
+    document.getElementById('resultCards').innerHTML=[
+      {ico:'😴',val:sleep+'h',lbl:'Sleep / night'},{ico:'💻',val:workHrs+'h',lbl:'Work hours'},
+      {ico:'📱',val:screen+'h',lbl:'Screen time'},{ico:'💧',val:water+' gl.',lbl:'Water intake'},
+      {ico:'🏃',val:exercise||'—',lbl:'Exercise'},{ico:'🧬',val:famHist||'—',lbl:'Family history'},
+    ].map(c=>`<div class="result-mini"><div class="ico">${c.ico}</div><div class="val">${c.val}</div><div class="lbl">${c.lbl}</div></div>`).join('');
+
+    if(window._rc)window._rc.destroy();
+    window._rc=new Chart(document.getElementById('patientRadar'),{type:'radar',data:{labels:['Sleep','Screen time','Work hrs','Activity','Hydration','Social'],datasets:[{data:[sleep<5?90:sleep<7?55:20,(screen/16)*100,(workHrs/18)*100,exercise==='Never'?85:exercise==='Rarely'?60:exercise==='Sometimes'?35:10,water<4?75:water<6?45:15,social==='None'?80:social==='Weak'?55:social==='Moderate'?30:10],backgroundColor:'rgba(168,85,247,0.15)',borderColor:'#a855f7',pointBackgroundColor:'#a855f7',pointRadius:4,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{r:{grid:{color:'rgba(255,255,255,0.06)'},ticks:{display:false},pointLabels:{color:'#94a3b8',font:{size:10,family:'Inter'}},min:0,max:100}}}});
+    if(window._cc)window._cc.destroy();
+    window._cc=new Chart(document.getElementById('patientCompare'),{type:'bar',data:{labels:['High risk\n(population)','Moderate\n(population)','Low risk\n(population)','Your score'],datasets:[{data:[28,42,30,score],backgroundColor:['rgba(239,68,68,0.4)','rgba(245,158,11,0.4)','rgba(34,197,94,0.4)',riskColor],borderRadius:6,borderSkipped:false}]},options:{...CC,scales:{x:{grid:{display:false},ticks:{color:tc,font:tf}},y:{grid:{color:gc},ticks:{color:tc,font:tf,callback:v=>v+'%'},border:{display:false},max:100}}}});
+
+    const positives=[],warnings=[],recs=[];
+    if(sleep>=7)positives.push('Good sleep duration ('+sleep+'h)');
+    if(water>=6)positives.push('Adequate hydration ('+water+' glasses)');
+    if(exercise==='Daily')positives.push('Daily exercise — excellent!');
+    if(social==='Strong')positives.push('Strong social support network');
+    if(diet==='Healthy')positives.push('Healthy diet habits');
+    if(sleep<6)warnings.push('Sleep deprivation ('+sleep+'h) — aim for 7–9h nightly');
+    if(workHrs>10)warnings.push('Overworking ('+workHrs+'h/day) — set clear work boundaries');
+    if(screen>8)warnings.push('High screen time ('+screen+'h) — take regular digital breaks');
+    if(water<4)warnings.push('Low water intake — dehydration worsens anxiety');
+    if(famHist==='Yes')warnings.push('Family history — regular mental health check-ins important');
+    if(badHabits&&badHabits!=='None'&&badHabits!=='')warnings.push('Habits to address: '+badHabits);
+    recs.push('Practice 10 min daily mindfulness or deep breathing');
+    if(sleep<7)recs.push('Set a consistent sleep schedule — same time every day');
+    if(exercise!=='Daily')recs.push('Add 20–30 min of moderate exercise 3–4x per week');
+    if(screen>6)recs.push('Use the 20-20-20 rule to reduce eye & mental strain');
+    if(water<6)recs.push('Set hourly water reminders — target 8 glasses daily');
+    if(score>=70)recs.push('Speak with a licensed therapist or counsellor soon');
+    recs.push('Stay socially connected — isolation amplifies stress');
+
+    document.getElementById('adviceGrid').innerHTML=`
+      <div class="advice-card"><h4>✅ What you're doing well</h4><ul>${positives.length?positives.map(p=>`<li class="good">${p}</li>`).join(''):'<li class="good">Keep building positive habits!</li>'}</ul></div>
+      <div class="advice-card"><h4>⚠️ Areas of concern</h4><ul>${warnings.length?warnings.map(w=>`<li class="warn">${w}</li>`).join(''):'<li>No major red flags detected.</li>'}</ul></div>
+      <div class="advice-card" style="grid-column:1/-1"><h4>💡 Personalised recommendations</h4><ul style="display:grid;grid-template-columns:1fr 1fr;gap:6px 20px">${recs.map(r=>`<li>${r}</li>`).join('')}</ul></div>`;
+
+    document.getElementById('resultWrap').classList.add('show');
+    setTimeout(()=>document.getElementById('resultWrap').scrollIntoView({behavior:'smooth',block:'start'}),100);
+    window._lastResult={name,score,riskLevel,sleep,workHrs,screen,water,exercise,diet,famHist,stressed,mood,social,badHabits,diseases};
+  },2000);
+}
+function resetForm(){document.getElementById('resultWrap').classList.remove('show');gotoStep(0);window.scrollTo({top:0,behavior:'smooth'});}
+
+/* ── CHATBOT ── */
+const KB={
+  stress:['Stress shows as fatigue, headaches, irritability, and difficulty focusing. Chronic stress raises cortisol which disrupts sleep, digestion, and immunity. Key management: regular exercise, mindfulness, deep breathing, and social connection.'],
+  sleep:['Adults need 7–9 hours nightly. Poor sleep is strongly linked to anxiety and depression. Tips: consistent schedule, no screens 1h before bed, cool dark room, no caffeine after 2 PM.'],
+  screen:['Excess screen time before bed disrupts melatonin and delays sleep. Use the 20-20-20 rule: every 20 min, look 20ft away for 20 sec. No screens 60 min before sleep.'],
+  water:['Even mild dehydration (1–2%) causes anxiety, fatigue, and poor concentration. Target 8 glasses (2L) daily. Herbal teas and water-rich foods count.'],
+  exercise:['Exercise is one of the most effective mental health tools. It releases endorphins, reduces cortisol, and improves sleep. Even 20–30 min of walking 3–5x per week makes a measurable difference.'],
+  family:['Family history increases genetic susceptibility but doesn\'t determine your outcome. Lifestyle factors, therapy, and early intervention significantly reduce risk.'],
+  anxiety:['Anxiety involves persistent worry and heightened stress response. CBT is highly effective. Try diaphragmatic breathing: inhale 4s, hold 4s, exhale 6s. Reduce caffeine intake.'],
+  depression:['Depression is more than sadness — it includes loss of interest, fatigue, and cognitive difficulties. Treatment combines therapy, lifestyle changes, and sometimes medication. Early help leads to better outcomes.'],
+  breathing:['Box breathing: inhale 4 counts, hold 4, exhale 4, hold 4. Repeat 4–6 times. This activates your parasympathetic nervous system and reduces cortisol within minutes.'],
+  meditation:['Even 5–10 min of daily mindfulness reduces stress and improves focus. Focus on your breath, acknowledge thoughts without judgement, then return to your breath. Apps like Headspace or Calm can help beginners.'],
+  diet:['A Mediterranean diet (vegetables, fish, olive oil, whole grains) is linked to lower depression rates. Reduce ultra-processed foods and sugar. Omega-3 fatty acids in salmon and walnuts specifically support brain health.'],
+  social:['Social connection is one of the strongest predictors of mental wellbeing. Even brief positive interactions — a text, a call, a walk with a friend — have measurable benefits on cortisol and mood.'],
+  default:["That's a thoughtful question. Mental health is deeply personal. I'd recommend speaking with a qualified professional for personalised guidance. Is there a specific area — sleep, stress, diet, or relationships — you'd like to explore?"]
+};
+function findAnswer(msg){
+  msg=msg.toLowerCase();
+  const r=window._lastResult;
+  if(msg.includes('result')||msg.includes('score')||msg.includes('assessment')){
+    if(r)return `Based on your assessment, ${r.name}, your mental health risk score is ${r.score}% (${r.riskLevel}). Key factors: ${r.sleep}h sleep, ${r.workHrs}h work days, ${r.screen}h screen time, ${r.water} glasses of water. ${r.score>=70?'I strongly recommend speaking with a mental health professional.':r.score>=45?'Focus on sleep and reducing screen time first.':'Keep maintaining your healthy habits!'}`;
+    return "Complete your assessment first (Assessment tab), then come back to discuss your personalised results!";
+  }
+  const keys=[['sleep','sleep'],['screen','screen'],['water','water'],['exercise','exercise'],['workout','exercise'],['gym','exercise'],['family','family'],['anxiety','anxiety'],['depress','depression'],['breath','breathing'],['meditat','meditation'],['diet','diet'],['food','diet'],['social','social'],['friend','social'],['stress','stress'],['work','stress']];
+  for(const[k,v]of keys)if(msg.includes(k))return KB[v]?.[0]||KB.default[0];
+  if(msg.includes('hi')||msg.includes('hello')||msg.includes('hey'))return "Hello! 👋 I'm here to help with mental health questions or discuss your assessment results. What's on your mind?";
+  return KB.default[0];
+}
+function addMsg(text,role){
+  const body=document.getElementById('chatBody');
+  const div=document.createElement('div');div.className='chat-msg '+role;
+  div.innerHTML=`<div class="msg-av ${role}">${role==='bot'?'🧠':'👤'}</div><div class="msg-bubble">${text}</div>`;
+  body.appendChild(div);body.scrollTop=body.scrollHeight;
+}
+function showTyping(){
+  const body=document.getElementById('chatBody');
+  const div=document.createElement('div');div.className='chat-msg bot';div.id='typingIndicator';
+  div.innerHTML=`<div class="msg-av">🧠</div><div class="msg-bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  body.appendChild(div);body.scrollTop=body.scrollHeight;
+}
+function removeTyping(){const t=document.getElementById('typingIndicator');if(t)t.remove();}
+function sendChat(){
+  const inp=document.getElementById('chatInput');const msg=inp.value.trim();if(!msg)return;
+  addMsg(msg,'user');inp.value='';
+  document.getElementById('quickReplies').style.display='none';
+  showTyping();
+  setTimeout(()=>{removeTyping();addMsg(findAnswer(msg),'bot');},800+Math.random()*500);
+}
+function sendQuick(text){document.getElementById('chatInput').value=text;sendChat();}
+</script>
+</body>
+</html>
